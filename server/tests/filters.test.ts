@@ -10,6 +10,10 @@ beforeEach(async () => {
     { owner: userA, data: makeListing({ title: 'Stewart Cálculo', category: 'Livros', price: 4500 }) },
     { owner: userA, data: makeListing({ title: 'Jaleco M', description: 'Sem manchas, tamanho médio.', category: 'Vestuário', price: null }) },
     { owner: userB, data: makeListing({ title: 'Teclado mecânico', description: 'Switch brown ABNT2.', category: 'Computação', price: 15000 }) },
+    { owner: userB, data: makeListing({ title: 'Mesa dobrável', description: 'Compacta para apartamentos.', category: 'Móveis', price: 8000 }) },
+    { owner: userB, data: makeListing({ title: 'Cálculo Vetorial', category: 'Engenharia', price: 7000 }) },
+    { owner: userB, data: makeListing({ title: 'Física para Cientistas — Tipler', category: 'Engenharia', price: 9000 }) },
+    { owner: userB, data: makeListing({ title: 'Introdução à Economia — Mankiw', category: 'Outros', price: 12000 }) },
   ];
   for (const f of fixtures) {
     await request(app).post('/api/listings').set('X-User-Id', f.owner).send(f.data);
@@ -23,13 +27,17 @@ describe('GET /api/listings — filtros', () => {
     expect(res.body.items[0].title).toBe('Stewart Cálculo');
   });
 
-  it('?q= busca em título e descrição, case-insensitive', async () => {
-    const byTitle = await request(app).get('/api/listings?q=stewart');
-    expect(byTitle.body.total).toBe(1);
+  it.each([
+    ['stewart', ['Stewart Cálculo']],
+    ['c', ['Cálculo Vetorial']],
+    ['F', ['Física para Cientistas — Tipler']],
+    ['introdução à economia — mankiw', ['Introdução à Economia — Mankiw']],
+    ['compacta', []],
+  ])('?q=%s matches only case-insensitive title prefixes', async (q, expectedTitles) => {
+    const res = await request(app).get('/api/listings').query({ q });
 
-    const byDescription = await request(app).get('/api/listings?q=abnt2');
-    expect(byDescription.body.total).toBe(1);
-    expect(byDescription.body.items[0].title).toBe('Teclado mecânico');
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((item: { title: string }) => item.title)).toEqual(expectedTitles);
   });
 
   it('?donation=true retorna só doações (price null)', async () => {
