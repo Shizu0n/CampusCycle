@@ -1,7 +1,9 @@
 import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
 import pinoHttp from 'pino-http';
+import { logger } from './lib/logger';
 import { errorBody } from './errors';
 import {
   buildRequireIdentity,
@@ -29,8 +31,13 @@ export function createApp(options: AppOptions = {}) {
   // Render fica atrás de exatamente 1 proxy. Nunca `true` (spoofável) — emenda Eng 1.
   app.set('trust proxy', 1);
 
+  // Headers de segurança. A API só serve JSON; o frontend (Vercel) é outra origem,
+  // então a política de recurso cross-origin precisa permitir leitura pelo PWA.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
   if (process.env.NODE_ENV !== 'test') {
-    app.use(pinoHttp());
+    // Logger com redact: Authorization e X-User-Id nunca chegam ao log
+    app.use(pinoHttp({ logger }));
   }
 
   // 5173 = vite dev; 4173 = vite preview (build de produção — onde o PWA é testável)

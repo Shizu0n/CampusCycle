@@ -246,7 +246,7 @@ npm run build
 
 A cobertura automatizada contém 57 casos:
 
-- **35 no servidor:** CRUD, filtros, paginação, ownership, validação, autenticação, resolver exclusivo, rate limit, idempotência e matemática do placar;
+- **42 no servidor:** CRUD, filtros, paginação, ownership, validação, autenticação, resolver exclusivo, rate limit, idempotência e matemática do placar;
 - **22 no frontend:** oito transições da fila offline, cinco regras de merge de “Meus anúncios” e nove casos de preço/doação.
 
 Os testes automatizados não substituem os gates manuais do PWA. O plano completo de rotas, estados, acessibilidade e modo avião está em [`docs/test-plan.md`](./docs/test-plan.md).
@@ -254,6 +254,7 @@ Os testes automatizados não substituem os gates manuais do PWA. O plano complet
 ## Segurança e confiabilidade
 
 - `express.json({ limit: '50kb' })` e zod em toda rota de escrita;
+- headers de segurança com `helmet` (CORP `cross-origin`, porque o PWA no Vercel lê a API do Render);
 - rate limit aproximado de 20 escritas por 15 minutos por IP;
 - `trust proxy` limitado a um salto no Render;
 - JWT com expiração de sete dias e senhas com bcrypt;
@@ -263,7 +264,8 @@ Os testes automatizados não substituem os gates manuais do PWA. O plano complet
 - registro nunca reivindica um UUID anônimo, evitando account takeover;
 - troca de identidade apaga o runtime cache da API;
 - proteção contra testes destrutivos em banco remoto;
-- logs estruturados com pino.
+- logs estruturados com pino, com `redact` de `Authorization`, `X-User-Id`, cookies e campos de senha/token; erros do Prisma são logados só com nome, código e meta (a mensagem pode carregar os dados da query);
+- acesso a dados só pelo Prisma Client (queries parametrizadas), sem `$queryRaw`.
 
 ## Decisões e limites conscientes
 

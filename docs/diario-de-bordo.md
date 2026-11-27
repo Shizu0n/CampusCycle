@@ -131,4 +131,11 @@
 - **TDD e regressão:** antes de alterar a produção, novos testes provaram as falhas: a categoria não fazia a segunda chamada imediatamente, o card antigo permanecia na tela e “Mesa dobrável” entrava em `q=c` apenas pela descrição “Compacta…”. Após a correção, a suíte da vitrine ficou com 3 testes dedicados e a API ganhou a asserção de busca curta somente por título.
 - **Verificação final:** frontend **25/25** e servidor **36/36**, além dos dois builds de produção. Nenhum commit, stage ou deploy foi executado pela IA.
 
+### 2026-11-27 — Fechamento do checklist de segurança (pós-entrega)
+
+- **Pedido real (resumido):** fechar os itens pendentes do checklist de segurança em todos os projetos antigos (rate limit, sanitização de log, helmet, SQL injection), com commit e push direto na `main` a pedido do autor.
+- **Auditoria:** rate limit de escrita e zod já existiam; acesso a dados é só via Prisma Client, sem `$queryRaw`. Faltavam `helmet` e sanitização de log: o `pino-http` padrão registra todos os headers da requisição, então o JWT (`Authorization`) e a identidade anônima (`X-User-Id`) iam para o log do Render, e o `errorHandler` despejava o erro inteiro (um `PrismaClientValidationError` imprime o `data` da query, com e-mail e hash de senha).
+- **Correção:** `helmet` com `crossOriginResourcePolicy: cross-origin` (sem isso o PWA no Vercel não leria a API), logger pino com `redact` em `src/lib/logger.ts` e `safeError()` no `errorHandler`. 3 testes novos (`tests/security.test.ts`).
+- **Verificação:** servidor 42/42 contra Postgres local e `tsc` limpo. Commit e push feitos pela IA nesta sessão por instrução explícita do autor, exceção à regra de commits manuais do CLAUDE.md.
+
 <!-- Adicionar nova entrada a cada sessão. Colar prompts complexos reais NA HORA em que renderem. Registrar imediatamente qualquer alucinação/erro de IA detectado. -->
