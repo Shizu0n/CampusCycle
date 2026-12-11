@@ -70,3 +70,15 @@ Marketplace de economia circular universitária (desafio técnico de estágio, L
 ## Design (resumo mínimo — DESIGN.md é a fonte)
 
 Xilo-Feira: papel `#FBF8F0`, tinta `#141613`, verde-bandeira `#0B7A3E`, amarelo `#FFD100` SÓ para dinheiro e focus ring. Bordas 2px sólidas + sombra dura `4px 4px 0`. Alfa Slab One (display) / Archivo (UI) / Chivo Mono (stamps, sempre uppercase). Proibido: gradientes, blur shadows, emoji colorido, roxo, dark mode, fontes <12px. Assinatura: O PLACAR (odômetro de impacto).
+
+## Cloud sessions (Claude Code na nuvem)
+
+`scripts/cloud-setup.sh` roda sozinho no início da sessão (hook SessionStart em `.claude/settings.json`, só quando `CLAUDE_CODE_REMOTE=true`). Ele instala deps (`npm ci`), sobe o Postgres local, cria o banco `campuscycle` e gera `server/.env` e `web/.env` com valores LOCAIS (nunca Neon). Idempotente; para rodar na mão:
+
+```bash
+bash scripts/cloud-setup.sh
+```
+
+- Testes: `cd server && npm test` (exige o Postgres local; o setup já subiu) e `cd web && npm test`.
+- Rodar: `cd server && npm run dev` (API em :3001) e `cd web && npm run dev` (Vite em :5173).
+- Build: `cd server && npm run build` e `cd web && npm run build`. O build do web reescreve `web/tsconfig.tsbuildinfo` (versionado): descartar com `git checkout web/tsconfig.tsbuildinfo` antes de commitar.
